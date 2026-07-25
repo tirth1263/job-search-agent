@@ -208,6 +208,20 @@ The app opens in your browser. From there:
 4. **Browse Results** — each listing links straight through to the original posting.
 5. **Ask Questions** — head to the **Memory** tab to query your search history or get resume-matching advice.
 
+## 🐳 Deploying with Docker
+
+A `Dockerfile` is included for one-command deployment to any container host (Render, Fly.io, Railway, etc.):
+
+```bash
+docker build -t job-search-agent .
+docker run -p 8501:8501 \
+  -e EXA_API_KEY=your_exa_api_key_here \
+  -e NEBIUS_API_KEY=your_nebius_api_key_here \
+  job-search-agent
+```
+
+The container reads the `$PORT` environment variable if present (falls back to `8501`), which is the convention most PaaS providers (including Render) use to route traffic automatically.
+
 ## 🗺️ Roadmap Ideas
 
 - [ ] Multi-resume comparison
