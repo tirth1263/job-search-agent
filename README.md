@@ -4,7 +4,7 @@
 
 ### AI-powered job hunting that remembers who you are.
 
-Search live job postings across the web with **[Exa AI](https://exa.ai)**, orchestrate the whole thing with **LangChain** + **Nebius**, and never repeat yourself thanks to **[Memori](https://github.com/GibsonAI/memori)** — a persistent, contextual memory layer that recalls your past searches, your resume, and every job you've ever looked at.
+Search live job postings across the web with **[Exa AI](https://exa.ai)**, orchestrate the whole thing with **LangChain** + **Groq**, and never repeat yourself thanks to **[Memori](https://github.com/GibsonAI/memori)** — a persistent, contextual memory layer that recalls your past searches, your resume, and every job you've ever looked at.
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://streamlit.io/)
@@ -56,7 +56,7 @@ The app ships with a "bring your own key" sidebar, so anyone can try it live wit
 ```
  ┌─────────────┐     ┌──────────────┐     ┌───────────────────┐     ┌─────────────┐
  │  Your Query  │ ──▶ │   Exa AI      │ ──▶ │  LLM Extraction    │ ──▶ │  Streamlit   │
- │ title/loc/   │     │  neural web   │     │ (Nebius + Qwen3)   │     │   Results    │
+ │ title/loc/   │     │  neural web   │     │ (Groq + gpt-oss)   │     │   Results    │
  │ work style   │     │    search     │     │ company/salary/etc │     │    Feed      │
  └─────────────┘     └──────────────┘     └───────────────────┘     └─────────────┘
                                                                               │
@@ -70,7 +70,7 @@ The app ships with a "bring your own key" sidebar, so anyone can try it live wit
 
 1. **Query Building** — your job title, location, and work style are combined into a targeted search query.
 2. **Exa AI Search** — the query is fanned out across grouped job-board domains (`indeed.com`, `glassdoor.com`, `monster.com`, `ziprecruiter.com`, `careerbuilder.com`, `jobs.com`, `linkedin.com`), deduplicated by URL, and filtered to postings from the last 7 days.
-3. **Result Processing** — a Nebius-hosted LLM (`Qwen3-Coder-480B`) extracts company name and salary from each result, falling back to regex extraction if the LLM call fails.
+3. **Result Processing** — a Groq-hosted LLM (`openai/gpt-oss-120b`) extracts company name and salary from each result, falling back to regex extraction if the LLM call fails.
 4. **Display** — results render as clean, expandable cards with a direct apply link.
 5. **Memory Storage** — the search itself and every individual job description are recorded into Memori so they're retrievable in later conversations.
 
@@ -106,7 +106,7 @@ When you upload a resume:
 | UI | [Streamlit](https://streamlit.io/) |
 | Web Search | [Exa AI](https://exa.ai/) (`exa-py`) |
 | Orchestration | [LangChain](https://www.langchain.com/) |
-| LLM Inference | [Nebius AI Studio](https://dub.sh/nebius) (`langchain-nebius`, Qwen3-Coder-480B) |
+| LLM Inference | [Groq](https://console.groq.com/) (`langchain-groq`, `openai/gpt-oss-120b`) — free tier, no credit card |
 | Memory | [Memori](https://github.com/GibsonAI/memori) (`memorisdk`, SQLite-backed) |
 | Resume Parsing | [pypdf](https://pypi.org/project/pypdf/) |
 | Validation | [Pydantic](https://docs.pydantic.dev/) |
@@ -135,7 +135,7 @@ job-search-agent/
 - Python 3.11+
 - [uv](https://github.com/astral-sh/uv) package manager
 - An [Exa AI](https://exa.ai/) API key
-- A [Nebius AI Studio](https://dub.sh/nebius) API key
+- A [Groq](https://console.groq.com/keys) API key (free, no credit card required)
 
 ## 📥 Installation
 
@@ -172,7 +172,7 @@ Create a `.env` file in the project root (or copy `.env.example`):
 
 ```
 EXA_API_KEY=your_exa_api_key_here
-NEBIUS_API_KEY=your_nebius_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
 ## ▶️ Usage
@@ -216,7 +216,7 @@ A `Dockerfile` is included for one-command deployment to any container host (Ren
 docker build -t job-search-agent .
 docker run -p 8501:8501 \
   -e EXA_API_KEY=your_exa_api_key_here \
-  -e NEBIUS_API_KEY=your_nebius_api_key_here \
+  -e GROQ_API_KEY=your_groq_api_key_here \
   job-search-agent
 ```
 

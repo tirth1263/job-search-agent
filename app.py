@@ -9,7 +9,7 @@ import streamlit as st
 from memori import Memori
 from dotenv import load_dotenv
 from workflow import JobSearchConfig, process_job_search
-from langchain_nebius import ChatNebius
+from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage
 from resume_parser import extract_text_from_pdf, parse_resume
 
@@ -55,14 +55,14 @@ st.markdown(title_html, unsafe_allow_html=True)
 with st.sidebar:
     st.subheader("🔑 API Keys")
 
-    if os.path.exists("./assets/Nebius.png"):
-        st.image("./assets/Nebius.png", width=200)
+    if os.path.exists("./assets/Groq.png"):
+        st.image("./assets/Groq.png", width=200)
 
-    nebius_api_key_input = st.text_input(
-        "Nebius API Key",
-        value=os.getenv("NEBIUS_API_KEY", ""),
+    groq_api_key_input = st.text_input(
+        "Groq API Key",
+        value=os.getenv("GROQ_API_KEY", ""),
         type="password",
-        help="Your Nebius API key for LangChain agent",
+        help="Your Groq API key for LangChain agent (free, no credit card - console.groq.com/keys)",
     )
 
     exa_api_key_input = st.text_input(
@@ -73,18 +73,18 @@ with st.sidebar:
     )
 
     if st.button("Save API Keys"):
-        if nebius_api_key_input:
-            os.environ["NEBIUS_API_KEY"] = nebius_api_key_input
+        if groq_api_key_input:
+            os.environ["GROQ_API_KEY"] = groq_api_key_input
         if exa_api_key_input:
             os.environ["EXA_API_KEY"] = exa_api_key_input
-        if nebius_api_key_input or exa_api_key_input:
+        if groq_api_key_input or exa_api_key_input:
             st.success("✅ API keys saved for this session")
         else:
             st.warning("Please enter at least one API key")
 
     # Quick status
     both_keys_present = bool(os.getenv("EXA_API_KEY")) and bool(
-        os.getenv("NEBIUS_API_KEY")
+        os.getenv("GROQ_API_KEY")
     )
     if both_keys_present:
         st.caption("Both API keys detected ✅")
@@ -107,7 +107,7 @@ with st.sidebar:
 
 # Get API keys from environment
 exa_key = os.getenv("EXA_API_KEY", "")
-nebius_key = os.getenv("NEBIUS_API_KEY", "")
+groq_key = os.getenv("GROQ_API_KEY", "")
 
 # Initialize session state
 if "messages" not in st.session_state:
@@ -132,7 +132,7 @@ if "resume_data" not in st.session_state:
     st.session_state.resume_data = None
 
 # Initialize Memori (once)
-if not st.session_state.memori_initialized and nebius_key:
+if not st.session_state.memori_initialized and groq_key:
     try:
         st.session_state.memori = Memori(
             database_connect="sqlite:///memori.db",
@@ -145,18 +145,17 @@ if not st.session_state.memori_initialized and nebius_key:
         st.warning(f"Memori initialization note: {str(e)}")
 
 # Check if API keys are set
-if not exa_key or not nebius_key:
+if not exa_key or not groq_key:
     st.warning("⚠️ Please enter your API keys in the sidebar to start searching!")
     st.stop()
 
 # Initialize LangChain LLM
-if "llm" not in st.session_state and nebius_key:
+if "llm" not in st.session_state and groq_key:
     try:
-        st.session_state.llm = ChatNebius(
-            model="Qwen/Qwen3-Coder-480B-A35B-Instruct",
+        st.session_state.llm = ChatGroq(
+            model="openai/gpt-oss-120b",
             temperature=0.6,
-            top_p=0.95,
-            api_key=nebius_key,
+            api_key=groq_key,
         )
     except Exception as e:
         st.error(f"Failed to initialize LangChain LLM: {str(e)}")

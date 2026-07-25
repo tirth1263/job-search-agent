@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from exa_py import Exa
-from langchain_nebius import ChatNebius
+from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 
 # Load environment variables
@@ -156,14 +156,13 @@ def search_jobs_with_exa(config: JobSearchConfig) -> List[dict]:
 
         # Initialize LLM for better extraction if API key is available
         llm = None
-        nebius_key = os.getenv("NEBIUS_API_KEY")
-        if nebius_key:
+        groq_key = os.getenv("GROQ_API_KEY")
+        if groq_key:
             try:
-                llm = ChatNebius(
-                    model="Qwen/Qwen3-Coder-480B-A35B-Instruct",
+                llm = ChatGroq(
+                    model="openai/gpt-oss-120b",
                     temperature=0.6,
-                    top_p=0.95,
-                    api_key=nebius_key,
+                    api_key=groq_key,
                 )
             except Exception:
                 llm = None

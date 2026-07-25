@@ -6,7 +6,7 @@ Extracts structured information from resumes (PDF or text)
 import re
 from typing import Dict, Any, Optional
 from pypdf import PdfReader
-from langchain_nebius import ChatNebius
+from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 
 
@@ -43,7 +43,7 @@ def extract_text_from_pdf(pdf_file) -> str:
         raise Exception(f"Error reading PDF: {str(e)}")
 
 
-def parse_resume(resume_text: str, llm: Optional[ChatNebius] = None) -> Dict[str, Any]:
+def parse_resume(resume_text: str, llm: Optional[ChatGroq] = None) -> Dict[str, Any]:
     """
     Parse resume text and extract structured information using LLM
 
